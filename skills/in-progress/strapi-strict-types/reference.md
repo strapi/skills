@@ -48,16 +48,47 @@ Front ends may share `contentTypes.d.ts` and `components.d.ts` only. On a non-En
 - Unlisted features: contracts typed `undefined`.
 - Type generation follows the list, not the boot license, and logs a warning when they disagree. Types cannot verify the license.
 
-## Known limits (beta, to revisit)
+## Known limitations
 
-- Request input: `ctx.request.body`, `ctx.params`, `ctx.state.user` stay `any`. Validate and sanitize yourself.
-- `findMany(ctx.query)` gives an open result (`id`, `documentId` present, the rest optional).
-- Users & Permissions services: `unknown` until [strapi/strapi#27928](https://github.com/strapi/strapi/pull/27928).
-- Lifecycle hooks: `event.params.data` / `where` values are `unknown`.
-- `strapi.db.query()` results stay `any`.
-- Read-only `fields` / `populate` arrays rejected (strict on and off).
-- JS apps: strict types stay off (no `config/typescript.ts`).
-- `skipLibCheck: false` shows errors in published declarations of `@strapi/content-type-builder` and `@strapi/content-manager`. Keep the template's `skipLibCheck: true`.
+Strict types are beta. These cases are not covered yet. When one applies, tell the user it is a known limitation, apply the workaround, and do not report it as a bug. "Fix planned during the beta" means the gap is expected to close before strict types leave beta; the others have no date yet.
+
+### Request input and lookups
+
+- **Request input is not typed.** `ctx.request.body`, `ctx.params` and `ctx.state.user` stay `any`, and `ctx.query` is an index signature, so request data passes strict contracts unchecked. Affects every custom controller, route handler and policy. Workaround: validate, parse and sanitize input yourself before passing it on. Typed, validated request input is planned as a separate opt-in helper; existing handler types will not be tightened.
+- **`findMany(ctx.query)` / `findFirst(ctx.query)` give an open result**: `id` and `documentId` present, every other attribute optional, because the client picks what to populate. Workaround: build the params in code, or narrow the result.
+- **Users & Permissions services are `unknown`** until [strapi/strapi#27928](https://github.com/strapi/strapi/pull/27928) is released. Workaround: type argument, `strapi.plugin('users-permissions').service<T>(name)`.
+- **`strapi.db.query()` results stay `any`.** Workaround: prefer the Document Service, or annotate the result.
+- **A few `any` types remain reachable from `strapi`**: the admin permissions engine hooks (engine, action provider and role hooks) and attribute types reached through `@strapi/utils`. Affects code that registers on admin permission hooks (rare). Workaround: annotate the hook parameters. Fix planned during the beta.
+- **The email provider is typed but `undefined` during `register`.** `strapi.plugin('email').provider` is typed `EmailProvider`, but the email plugin only sets it in its own `bootstrap`, so `provider.send()` in `register` compiles and throws at runtime. Workaround: use the email provider or service from `bootstrap` onward.
+
+### Configuration
+
+- **Plugin config values are not checked.** Entries of `config/plugins.ts` accept any `config` value (only `enabled` is checked), yet `strapi.plugin(name).config(key)` and `strapi.config.get('plugin::<name>.<key>')` return the plugin's registered type. A wrong value compiles, and the read claims a type the value does not have. Affects every app that configures plugins. Workaround: check values against the plugin's documentation; validate them at runtime when they matter. Fix planned during the beta.
+- **Editors do not autocomplete middleware names in object form.** Inside `{ name: '' }` (in `config/middlewares.ts` or a route), the editor lists no registered names; the bare-string form (`'global::x'`) does. Type checking is unaffected: a wrong name is still an error. Workaround: type the bare string first, then wrap it in an object.
+- **Strict off only: `Core.Config.Middlewares` accepts handler functions**, which Strapi rejects at runtime. With strict on, the type rejects them. Affects shared code compiled with strict off. Workaround: list middlewares by name or `{ name | resolve, config }` only. The type changes in a future major version.
+
+### Documents and schemas
+
+- **Results do not narrow by status or follow nested populate.** A required attribute is `T | null` even on a published read. A populated relation, component or dynamic zone is typed with every attribute of its target, while Strapi returns the target's scalar attributes plus its own nested `populate`. Content Manager document-manager results are not typed by content-type UID. Workaround: handle `null`; do not read target attributes that the query did not select or populate. Fix planned during the beta.
+- **Required relations and media are optional in write data**, even with `api.documents.strictRelations` on, which enforces them at runtime (not in drafts). Workaround: pass required relations and media yourself; expect a runtime `ValidationError` otherwise. Fix planned during the beta.
+- **Read-only `fields` and `populate` arrays are rejected** (`as const`), with strict on and off. Workaround: pass a mutable copy, `populate: [...populate]`.
+- **Read-only arrays are rejected in schemas declared in TypeScript**: `as const` enumeration values, dynamic zone `components`, media `allowedTypes`, UID `customReplacements`, `column.args`. Affects plugins and apps that declare schemas in TypeScript (JSON schemas are unaffected). Workaround: pass a mutable copy (`enum: [...STATUSES]`). Fix planned during the beta.
+- **Editors can show errors that `tsc` does not.** Depending on the order the editor checks files, `MediaValue` can report `TS2315: Type 'MediaValue' is not generic`, and `Schema.Attribute.Value<Schema.Attribute.AnyAttribute>` can resolve to an error type that matches anything. Workaround: trust `tsc --noEmit` and `strapi build`; restart the TypeScript server.
+
+### Lifecycles, policies and permissions
+
+- **Lifecycle files are only checked with `satisfies`.** Type generation does not check `lifecycles.ts`: a file without `satisfies Core.Lifecycles<uid>` is not checked at all, and a wrong UID in `satisfies` goes unnoticed when hook bodies do not read an attribute. Workaround: always write `satisfies Core.Lifecycles<uid>` with the content-type's UID. A type generation check is planned during the beta; files with a wrong UID will then fail.
+- **Lifecycle parameters are `unknown`.** In database lifecycle hooks, the values of `event.params.data` and `event.params.where` are `unknown`. Workaround: narrow them at runtime.
+- **GraphQL policies receive a different context.** `Core.PolicyHandler` types the REST (Koa) policy context. A policy that also runs on GraphQL resolvers gets `{ parent, args, context, info, state, http, is, type }` at runtime, so Koa members such as `policyContext.request` can be missing. Workaround: in policies used by GraphQL, check at runtime that a Koa member such as `policyContext.request` exists before reading it.
+- **A policy referenced by name alone is rejected (`TS2322`) when every field of its config is optional.** Workaround: `{ name: 'global::x', config: {} }`.
+- **Strict off only: action `category` is required in the published admin action types**, although an action registered without one holds `undefined`. Strict on accepts an action without `category`. Affects shared code that registers permission actions. Workaround: always pass a `category`. The type changes in a future major version.
+
+### Packages and projects
+
+- **Content-type builder component services are mistyped**: `createComponent` and `editComponent` type their payload as a component schema, though callers pass the flat builder payload, and type the returned `uid` as a content-type UID. Affects plugins that create or edit components from the server. No clean workaround: keep the call in one place and check its payload at runtime. The signatures change in a future major version.
+- **Admin code that imports `@strapi/types` also loads the server types**, and `window.strapi` is typed as both the browser and the server Strapi instance. Affects admin (browser) code of plugins. No action needed for type checking: keep the template's `skipLibCheck: true`.
+- **JavaScript apps stay without strict types** (no `config/typescript.ts`; type generation reads `allowJs` from `tsconfig.json` only, not `jsconfig.json`).
+- **`skipLibCheck: false` shows errors** in the published declarations of `@strapi/content-type-builder` and `@strapi/content-manager`. Workaround: keep the template's `skipLibCheck: true`.
 
 ## Experimental-build install (before the release)
 

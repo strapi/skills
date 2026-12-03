@@ -9,7 +9,7 @@ description: Turn on and work with Strapi's strict types (beta), the `strictType
 
 Strict types are opt-in: `strictTypes: true` in `config/typescript.ts`. Type generation then registers the app's services, controllers, policies and middlewares, and TypeScript checks server lookups, Document Service results and inputs, typed route configs and permission action IDs against these contracts and those of the bundled Strapi packages. Not to be confused with the `strict` option of `tsconfig.json`.
 
-Details (error catalogue, generated files, licensed feature names, limits, experimental-build install): [reference.md](reference.md).
+Details (error catalogue, generated files, licensed feature names, known limitations, experimental-build install): [reference.md](reference.md).
 
 ## Hard rules
 
@@ -19,6 +19,7 @@ Details (error catalogue, generated files, licensed feature names, limits, exper
 4. **Regenerate types after any change** to content-types, services, controllers, policies or middlewares.
 5. **Plugin and library code must compile with strict types on AND off.**
 6. **Validate request input yourself.** `ctx.request.body`, `ctx.params` and `ctx.state.user` stay `any`: request data passes strict contracts unchecked.
+7. **Check the known limitations before calling an error a bug.** Strict types are beta and have known gaps (reference.md → Known limitations). When one applies, tell the user it is a known limitation, apply its workaround, and say whether a fix is planned during the beta.
 
 ## Step 1 — Detect
 
@@ -56,7 +57,7 @@ Turn off: `strictTypes: false` (or remove the key), regenerate. The 6 strict fil
 
 ## Step 3 — Triage by error family
 
-Fix in this order: config and generated files → application contracts → document types. Full catalogue in reference.md.
+Fix in this order: config and generated files → application contracts → document types. Full catalogue in reference.md. An error or a missing error not listed here may be a known limitation: check reference.md → Known limitations.
 
 | Error | Family | Fix |
 | --- | --- | --- |
