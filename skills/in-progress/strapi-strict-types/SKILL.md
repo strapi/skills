@@ -44,7 +44,7 @@ Details (error catalogue, generated files, licensed feature names, known limitat
    ```
 
 2. With a license, add `licensedFeatures` with that license's features, e.g. `licensedFeatures: ['review-workflows', 'cms-content-releases']` (accepted names in reference.md).
-3. Generate and check:
+3. Clear the compiled config first (known limitation: type generation reads the last compiled `dist/config`, so it keeps the previous `strictTypes` value): `rm -rf dist`, or run the build. Then generate and check:
 
    ```bash
    npm run strapi ts:generate-types   # yarn strapi ts:generate-types
@@ -53,7 +53,7 @@ Details (error catalogue, generated files, licensed feature names, known limitat
 
    `types/generated/` must now hold 6 more files, and the output must have no `typescript.strictTypes is on, but tsconfig.json leaves out types/generated/…` warning.
 
-Turn off: `strictTypes: false` (or remove the key), regenerate. The 6 strict files are removed.
+Turn off: `strictTypes: false` (or remove the key), `rm -rf dist` (or build), regenerate. The 6 strict files are removed.
 
 ## Step 3 — Triage by error family
 
