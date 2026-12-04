@@ -68,6 +68,7 @@ Fix in this order: config and generated files → application contracts → docu
 | `TS2344` on `satisfies Core.ServiceFactory` / `ControllerFactory` | contract | export `ServiceContract` / `ControllerContract` (Step 4a) |
 | `TS2339 … does not exist on type 'never'` on a licensed service | license | add the feature to `licensedFeatures`, or remove the code |
 | `TS2820` on a permission action or feature name | name | fix typo, or declare the actions (Step 4d) |
+| `TS2322 … not assignable to type 'PolicyReference<…>'` (or middleware) on a plugin name in a route | name | plugin has no contracts: declare the name in `AppPolicies` / `AppMiddlewares` (Step 4c) |
 | `TS18047 … possibly 'null'` on a document field | documents | handle `null` (e.g. `?? ''`) |
 | `TS2322 'string' is not assignable to 'Date'` | documents | dates are strings: `new Date(value)` |
 
@@ -110,7 +111,7 @@ type JwtService = {
 const token = strapi.plugin('users-permissions').service<JwtService>('jwt').issue({ id: 1 });
 ```
 
-**c. Policies, middlewares, routes.** Type config with `Core.PolicyHandler<Config>` / `Core.MiddlewareFactory<Config>`; check route config with `satisfies Core.RouteConfigFor` (opt-in per route file):
+**c. Policies, middlewares, routes.** Type config with `Core.PolicyHandler<Config>` / `Core.MiddlewareFactory<Config>`; check route config with `satisfies Core.RouteConfigFor` (opt-in per route file). From build `0.0.0-experimental.09b95baa1b`, `factories.createCoreRouter(uid, { config })` also checks the policies and middlewares of each action, the same way:
 
 ```ts
 // src/policies/has-role.ts
@@ -131,6 +132,24 @@ const editorOnly = {
 ```
 
 Read headers with `policyContext.request.get(...)`; `policyContext.get` compiles but is `undefined` at runtime.
+
+*Plugin policy or middleware name rejected in a route.* Symptom: `TS2322: Type '"plugin::reviews.has-header"' is not assignable to type 'PolicyReference<…>'` (or the middleware equivalent) in a `createCoreRouter` config or a `RouteConfigFor` route, and `strapi build` fails, though Strapi resolves the name at runtime. Cause: typed routes only accept registered names, and a local plugin (`src/plugins/*`) or a third-party plugin without contracts registers none. Fix: declare the names the app uses in the app registries, with their config type (`undefined` when they take none):
+
+```ts
+// types/plugin-routes.d.ts (any file of the TypeScript program, outside types/generated)
+export {};
+
+declare global {
+  namespace Strapi.Registries {
+    interface AppPolicies {
+      'plugin::reviews.has-header': undefined;
+    }
+    interface AppMiddlewares {
+      'plugin::reviews.add-header': undefined;
+    }
+  }
+}
+```
 
 **d. Permission actions.** Declare from the `as const` list passed to `registerMany()` (without `as const`, `registerMany()` does not compile). The declared ID is `api::<uid>`:
 

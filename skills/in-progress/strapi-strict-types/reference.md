@@ -1,6 +1,6 @@
 # Strict types — reference
 
-Last verified against: `@strapi/strapi@0.0.0-experimental.6d1aabc3abcd248506b8fc7701581af15da28a56` (strict on, `tsc --noEmit` exit 0). The later build `0.0.0-experimental.8d7fb16675cec16b2c552ee2ce4a8c0245cf49e2` only changes the `strictTypes` JSDoc.
+Last verified against: `@strapi/strapi@0.0.0-experimental.6d1aabc3abcd248506b8fc7701581af15da28a56` (strict on, `tsc --noEmit` exit 0). The later build `0.0.0-experimental.8d7fb16675cec16b2c552ee2ce4a8c0245cf49e2` only changes the `strictTypes` JSDoc. The `createCoreRouter` check and the `AppPolicies` / `AppMiddlewares` declaration (SKILL.md Step 4c) are verified on `0.0.0-experimental.09b95baa1be268840ddc6621a6b9507a953645ae` (`tsc --noEmit` and `strapi build` pass).
 
 Source of truth: the strict types docs pages (see SKILL.md → Docs). Update this file in the same pass as them.
 
@@ -20,6 +20,7 @@ Source of truth: the strict types docs pages (see SKILL.md → Docs). Update thi
 | `TS18047: '…' is possibly 'null'` on a document field | scalar attributes can be `null`, even when required | handle `null` (`?? ''`, type guard) |
 | `TS2322: Type 'string' is not assignable to type 'Date'` | date/time attributes are strings | `new Date(value)` |
 | `TS2322` on `populate` / `fields` declared `as const` | read-only arrays rejected (strict on and off) | pass a mutable copy: `populate: [...populate]` |
+| `TS2322: Type '"plugin::…"' is not assignable to type 'PolicyReference<…>'` (or a middleware name) in `createCoreRouter` config or a `RouteConfigFor` route; `strapi build` fails | the policy or middleware belongs to a local plugin or a plugin without contracts, so no registry lists its name (Strapi still resolves it at runtime) | declare the name in `Strapi.Registries.AppPolicies` / `AppMiddlewares` (SKILL.md Step 4c) |
 | `TS2322` on a policy referenced by name only | all fields of its config are optional | `{ name: 'global::x', config: {} }` |
 | `TS7006` / `TS7031` with strict off (plugin/shared code) | callback params are implicit `any` without strict contracts | annotate the parameters |
 | `TS18049` with strict off (plugin/shared code) | populated to-many relations can be `null`/`undefined` | `(article.tags ?? []).length` |
