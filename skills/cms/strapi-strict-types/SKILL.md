@@ -5,7 +5,7 @@ description: Turn on and work with Strapi's strict types (beta), the `strictType
 
 # Strapi strict types
 
-> ⚠️ **Beta feature, in-progress skill.** Strict types are off by default and do not change runtime behavior: they only change how TypeScript checks the code. A minor release can tighten the contracts, so code that compiles today can report new errors after an upgrade.
+> ⚠️ **Beta feature.** Strict types are off by default and do not change runtime behavior: they only change how TypeScript checks the code. A minor release can tighten the contracts, so code that compiles today can report new errors after an upgrade.
 
 Strict types are opt-in: `strictTypes: true` in `config/typescript.ts`. Type generation then registers the app's services, controllers, policies and middlewares, and TypeScript checks server lookups, Document Service results and inputs, typed route configs and permission action IDs against these contracts and those of the bundled Strapi packages. Not to be confused with the `strict` option of `tsconfig.json`.
 
