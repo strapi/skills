@@ -178,7 +178,9 @@ declare global {
 - Reference a policy by name alone, or `{ name, config: {} }` (strict off: object form requires `config`).
 - Populated to-many relations can be `null` with strict off (`TS18049`): `(article.tags ?? []).length`.
 
-**h. Front end.** Share only `types/generated/contentTypes.d.ts` and `components.d.ts`; the other generated files import server code.
+**h. Publishing a plugin with type contracts.** Build it with `@strapi/sdk-plugin` 6.1.0 or later. Version 6.0.1 only writes the entry declaration, `dist/server/src/index.d.ts`, and leaves out the declaration files it imports, such as the module that declares the plugin's contracts. The SDK build and `strapi-plugin verify` still pass (`verify` only checks that export targets exist). Projects using the plugin then lose its types: with `skipLibCheck: true` (default in new projects) its lookups silently become `unknown` with strict types, or `any` without; with `skipLibCheck: false`, TypeScript reports `Cannot find module` in the plugin's declaration.
+
+**i. Front end.** Share only `types/generated/contentTypes.d.ts` and `components.d.ts`; the other generated files import server code.
 
 ## Step 5 — Verify
 
@@ -187,6 +189,7 @@ declare global {
 3. `build` (`npm run build` / `yarn build`): passes (a strict error stops it, `noEmitOnError`).
 4. Sanity check: call a method on a misspelled lookup (`strapi.service('api::article.articel').find()`), `tsc` must fail on that line; revert.
 5. Plugin or shared code: also compile with `strictTypes: false` (regenerate first).
+6. Plugin publishing type contracts: before publishing, pack the plugin, install it in a project and type-check that project with `skipLibCheck: false`, or check that `dist` has a `.d.ts` file for each module the entry declaration imports (Step 4h).
 
 ## Docs
 
