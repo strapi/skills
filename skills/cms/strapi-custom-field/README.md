@@ -18,14 +18,14 @@ This skill automates the process of creating a Strapi plugin that adds a custom 
 
 ## Installation
 
-This skill is in `skills/in-progress/` of [strapi/skills](https://github.com/strapi/skills), so it is not yet part of the default install. Install it by its path with the [`skills` CLI](https://github.com/vercel-labs/skills):
+This skill is in `skills/cms/` of [strapi/skills](https://github.com/strapi/skills). Install it with the [`skills` CLI](https://github.com/vercel-labs/skills):
 
 ```bash
 # Project-level install (from the root of your Strapi app)
-npx skills add https://github.com/strapi/skills/tree/main/skills/in-progress/strapi-custom-field
+npx skills add strapi/skills --skill strapi-custom-field
 
 # Global install (available in all projects)
-npx skills add https://github.com/strapi/skills/tree/main/skills/in-progress/strapi-custom-field -g
+npx skills add strapi/skills --skill strapi-custom-field -g
 ```
 
 ## Usage
