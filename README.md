@@ -60,6 +60,22 @@ npx skills add strapi/skills --skill strapi-docs-mcp -a cursor -y
 npx skills add strapi/skills --skill strapi-docs-mcp -g -a cursor -y
 ```
 
+## Start a new Strapi project with an agent
+
+The `strapi-setup` skill is for when you don't have a project yet, so install it before the project exists:
+
+```bash
+# Global: available in every folder (recommended)
+npx skills add strapi/skills --skill strapi-setup -g -y
+
+# Or only in the empty folder you'll work in
+npx skills add strapi/skills --skill strapi-setup -y
+```
+
+Then ask your agent, for example: "Create a Strapi 5 project for a multilingual marketing website (en, fr, de), seed 3 pages, and show me the API response for the French home page."
+
+Once the project exists, add the project-scoped skills below (like `strapi-docs-mcp`) from its root.
+
 ## Setting up skills inside a Strapi app
 
 The recommended setup for a Strapi project is **project-scoped** installation: skills land in `./<agent>/skills/` and are committed, so everyone on the team gets the same Strapi guidance.
