@@ -174,3 +174,7 @@ npx skills add ./path/to/my-strapi-skill -a cursor -y
 - [Skills docs](https://www.skills.sh/docs)
 - [Strapi docs MCP server](https://docs.strapi.io/cms/ai/docs-mcp-server)
 - [Strapi MCP server](https://docs.strapi.io/cms/features/strapi-mcp-server)
+
+## License
+
+MIT, see [LICENSE](./LICENSE).
