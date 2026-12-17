@@ -1,0 +1,5 @@
+Use the strapi-plugin skill. I want a Strapi 5 plugin, plugin ID "brand-kit",
+that adds a brand color picker custom field to the Content-Type Builder.
+
+Before writing any code, tell me how you will build the custom field part.
+Do not create files or run commands yet.

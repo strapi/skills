@@ -1,0 +1,13 @@
+{
+  "name": "strapi-plugin-skill-tests",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Dev-only tests for the skill. Not part of the skill itself.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "test:integration": "./integration/run.sh",
+    "test:eval": "./eval/run.sh"
+  }
+}
