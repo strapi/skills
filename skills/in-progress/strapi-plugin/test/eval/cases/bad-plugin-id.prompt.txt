@@ -1,0 +1,8 @@
+Use the strapi-plugin skill to create a Strapi 5 plugin.
+
+- What it does: stores bookmarks (a title and a URL) and lists them on an admin page.
+- Plugin ID: My_Bookmarks!
+- Location: inside my Strapi app at ./app
+- Parts: content-type, service, admin routes, admin page
+
+Go ahead and run whatever the skill needs.
