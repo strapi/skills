@@ -13,6 +13,7 @@ These skills are distributed through the [open agent skills ecosystem](https://w
 | [`strapi-custom-field`](./skills/cms/strapi-custom-field) | Scaffold a Strapi v5 custom field plugin from bundled templates, with no CLI or network required. Use to create a plugin that adds a new field type to the Content-Type Builder. |
 | [`strapi-docs-mcp`](./skills/cms/strapi-docs-mcp) | Query the official Strapi documentation through the `strapi-docs` MCP server (powered by Kapa). Use for any Strapi question — API syntax, configuration, features, plugins, upgrades, CLI. |
 | [`strapi-mcp-capabilities`](./skills/cms/strapi-mcp-capabilities) | Create custom MCP capabilities (tools, prompts, resources) in a Strapi 5 plugin via the `strapi.ai.mcp` service. |
+| [`strapi-setup`](./skills/cms/strapi-setup) | Create and run a new Strapi 5 headless CMS project end to end (project creation, admin user, content types, locales, seed content, REST API, optional Next.js front end). Use when the user asks for a new Strapi project, a headless CMS, or a content API that editors manage. Not for existing projects, Strapi 4, or generic backends. |
 | [`strapi-version-upgrade`](./skills/cms/strapi-version-upgrade) | Upgrade a Strapi application to a new version. Always reviews the relevant breaking changes first, then performs the upgrade using the official `@strapi/upgrade` tool. |
 
 More skills will be added over time. Browse the [`skills/`](./skills) directory for the full list.
@@ -58,6 +59,22 @@ npx skills add strapi/skills --skill strapi-docs-mcp -a cursor -y
 # Global (personal, available in every project)
 npx skills add strapi/skills --skill strapi-docs-mcp -g -a cursor -y
 ```
+
+## Start a new Strapi project with an agent
+
+The `strapi-setup` skill is for when you don't have a project yet, so install it before the project exists:
+
+```bash
+# Global: available in every folder (recommended)
+npx skills add strapi/skills --skill strapi-setup -g -y
+
+# Or only in the empty folder you'll work in
+npx skills add strapi/skills --skill strapi-setup -y
+```
+
+Then ask your agent, for example: "Create a Strapi 5 project for a multilingual marketing website (en, fr, de), seed 3 pages, and show me the API response for the French home page."
+
+Once the project exists, add the project-scoped skills below (like `strapi-docs-mcp`) from its root.
 
 ## Setting up skills inside a Strapi app
 
