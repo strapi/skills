@@ -327,6 +327,211 @@ const {{COMPONENT_NAME}} = ({
 export { {{COMPONENT_NAME}} };
 ```
 
+## Date Field Component
+
+For `type: "date"` — a calendar date. Store it as `YYYY-MM-DD`, the format Strapi's own Date input writes. Read and write the year, month and day as local values, so the picked day never shifts by one in time zones behind UTC.
+
+```typescript
+import { DatePicker, Field } from "@strapi/design-system";
+
+interface {{COMPONENT_NAME}}Props {
+  name: string;
+  onChange: (event: { target: { name: string; value: string | null; type: string } }) => void;
+  value?: string | null;
+  intlLabel?: { defaultMessage: string };
+  required?: boolean;
+  attribute?: { type: string; customField: string };
+  disabled?: boolean;
+  error?: string;
+  description?: { defaultMessage: string };
+}
+
+// "2027-01-14" -> a local Date for that day, or undefined if the value is not a date
+const parseDate = (value?: string | null): Date | undefined => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? "");
+  if (!match) return undefined;
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+};
+
+// A local Date -> "2027-01-14"
+const formatDate = (date: Date): string =>
+  [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+
+const {{COMPONENT_NAME}} = ({
+  name,
+  onChange,
+  value,
+  intlLabel,
+  required = false,
+  disabled = false,
+  error,
+  description,
+}: {{COMPONENT_NAME}}Props) => {
+  const handleChange = (date: Date | undefined) => {
+    onChange({
+      target: { name, value: date ? formatDate(date) : null, type: "date" },
+    });
+  };
+
+  return (
+    <Field.Root
+      name={name}
+      error={error}
+      hint={description?.defaultMessage}
+      required={required}
+    >
+      <Field.Label>{intlLabel?.defaultMessage ?? "{{FIELD_LABEL}}"}</Field.Label>
+      <DatePicker
+        value={parseDate(value)}
+        onChange={handleChange}
+        onClear={() => handleChange(undefined)}
+        clearLabel="Clear"
+        disabled={disabled}
+      />
+      <Field.Hint />
+      <Field.Error />
+    </Field.Root>
+  );
+};
+
+export { {{COMPONENT_NAME}} };
+```
+
+## Time Field Component
+
+For `type: "time"` — a time of day. Store it as `HH:mm:ss.SSS`, the format Strapi's own Time input writes. The picker itself works with `HH:mm`.
+
+```typescript
+import { Field, TimePicker } from "@strapi/design-system";
+
+interface {{COMPONENT_NAME}}Props {
+  name: string;
+  onChange: (event: { target: { name: string; value: string | null; type: string } }) => void;
+  value?: string | null;
+  intlLabel?: { defaultMessage: string };
+  required?: boolean;
+  attribute?: { type: string; customField: string };
+  disabled?: boolean;
+  error?: string;
+  description?: { defaultMessage: string };
+}
+
+// "09:30:00.000" -> "09:30" for the picker
+const toPickerValue = (value?: string | null): string => {
+  const match = /^(\d{2}):(\d{2})/.exec(value ?? "");
+  return match ? `${match[1]}:${match[2]}` : "";
+};
+
+const {{COMPONENT_NAME}} = ({
+  name,
+  onChange,
+  value,
+  intlLabel,
+  required = false,
+  disabled = false,
+  error,
+  description,
+}: {{COMPONENT_NAME}}Props) => {
+  const handleChange = (time?: string) => {
+    onChange({
+      target: { name, value: time ? `${time}:00.000` : null, type: "time" },
+    });
+  };
+
+  return (
+    <Field.Root
+      name={name}
+      error={error}
+      hint={description?.defaultMessage}
+      required={required}
+    >
+      <Field.Label>{intlLabel?.defaultMessage ?? "{{FIELD_LABEL}}"}</Field.Label>
+      <TimePicker
+        value={toPickerValue(value)}
+        onChange={handleChange}
+        onClear={() => handleChange(undefined)}
+        clearLabel="Clear"
+        disabled={disabled}
+      />
+      <Field.Hint />
+      <Field.Error />
+    </Field.Root>
+  );
+};
+
+export { {{COMPONENT_NAME}} };
+```
+
+## Datetime Field Component
+
+For `type: "datetime"` — a date and a time. Store it as an ISO 8601 string in UTC (`date.toISOString()`), the format Strapi's own DateTime input writes. The picker shows it in the editor's local time.
+
+```typescript
+import { DateTimePicker, Field } from "@strapi/design-system";
+
+interface {{COMPONENT_NAME}}Props {
+  name: string;
+  onChange: (event: { target: { name: string; value: string | null; type: string } }) => void;
+  value?: string | null;
+  intlLabel?: { defaultMessage: string };
+  required?: boolean;
+  attribute?: { type: string; customField: string };
+  disabled?: boolean;
+  error?: string;
+  description?: { defaultMessage: string };
+}
+
+// An ISO string -> a Date, or undefined if the value does not parse
+const parseDateTime = (value?: string | null): Date | undefined => {
+  if (!value) return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date;
+};
+
+const {{COMPONENT_NAME}} = ({
+  name,
+  onChange,
+  value,
+  intlLabel,
+  required = false,
+  disabled = false,
+  error,
+  description,
+}: {{COMPONENT_NAME}}Props) => {
+  const handleChange = (date: Date | undefined) => {
+    onChange({
+      target: { name, value: date ? date.toISOString() : null, type: "datetime" },
+    });
+  };
+
+  return (
+    <Field.Root
+      name={name}
+      error={error}
+      hint={description?.defaultMessage}
+      required={required}
+    >
+      <Field.Label>{intlLabel?.defaultMessage ?? "{{FIELD_LABEL}}"}</Field.Label>
+      <DateTimePicker
+        value={parseDateTime(value)}
+        onChange={handleChange}
+        onClear={() => handleChange(undefined)}
+        clearLabel="Clear"
+        disabled={disabled}
+      />
+      <Field.Hint />
+      <Field.Error />
+    </Field.Root>
+  );
+};
+
+export { {{COMPONENT_NAME}} };
+```
+
 ## Available @strapi/icons
 
 Common icons for custom fields: `PaintBrush`, `PinMap`, `MusicNotes`, `Code`, `Star`, `Eye`, `Globe`, `Calendar`, `Clock`, `Link`, `File`, `Image`, `Play`, `Grid`, `ChartBubble`, `ChartPie`, `Dashboard`, `Earth`, `Feather`, `Heart`, `Key`, `Landscape`, `Lightning`, `Magic`, `Message`, `Monitor`, `PaperPlane`, `Picture`, `Pin`, `PuzzlePiece`, `Shield`, `Spark`, `Trophy`, `User`, `Write`.

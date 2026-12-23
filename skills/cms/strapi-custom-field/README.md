@@ -57,7 +57,7 @@ Claude will walk you through the setup, asking for:
 | Field name      | `color-picker`                   |
 | Display name    | `Color Picker`                   |
 | Description     | `Pick a color using a color wheel` |
-| Field type      | `string`, `json`, `text`, `integer`, or `boolean` |
+| Field type      | `string`, `json`, `text`, `integer`, `boolean`, `date`, `time`, or `datetime` |
 | Icon            | `PaintBrush`                     |
 | Template        | `string-field`, `json-field`, `text-field`, `integer-field`, `boolean-field`, `color-picker`, `star-rating`, `location-picker`, or `rickroll` |
 | Output path     | `./plugins/strapi-plugin-color-picker` |
@@ -206,6 +206,9 @@ All server-register templates include `inputSize: { default: 12, isResizable: tr
 | `json`    | Complex objects, coordinates, structured data     |
 | `integer` | Counts, ratings, numeric values                   |
 | `boolean` | Toggles, flags                                    |
+| `date`     | Calendar dates, stored as `YYYY-MM-DD`            |
+| `time`     | Times of day, stored as `HH:mm:ss.SSS`            |
+| `datetime` | Date and time, stored as an ISO 8601 string (UTC) |
 
 ## Generated Plugin Structure
 
