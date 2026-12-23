@@ -42,7 +42,22 @@ export default factories.createCoreService('api::page.page');
 
 ## Single type
 
-Same structure with `"kind": "singleType"`. Its REST route is singular: `GET /api/global`.
+Same structure with `"kind": "singleType"`, and the same three files. Its REST route is singular: `GET /api/global`. It has no `findOne` action, only `find`.
+
+`src/api/global/content-types/global/schema.json`
+
+```json
+{
+  "kind": "singleType",
+  "collectionName": "globals",
+  "info": { "singularName": "global", "pluralName": "globals", "displayName": "Global" },
+  "options": { "draftAndPublish": true },
+  "pluginOptions": { "i18n": { "localized": true } },
+  "attributes": {
+    "siteName": { "type": "string", "pluginOptions": { "i18n": { "localized": true } } }
+  }
+}
+```
 
 ## Localization (i18n)
 
@@ -50,6 +65,8 @@ Same structure with `"kind": "singleType"`. Its REST route is singular: `GET /ap
 - Then choose per field: `localized: true` for text that is translated, `false` for values shared by all locales (a name, a price).
 
 ## Components
+
+The component UID is `<category>.<file name>`: `src/components/shared/button.json` is `shared.button`. These are all the components used by the Page example and by the seed and populate examples in `v5-conventions.md`.
 
 `src/components/shared/button.json`
 
@@ -64,9 +81,48 @@ Same structure with `"kind": "singleType"`. Its REST route is singular: `GET /ap
 }
 ```
 
-The component UID is `<category>.<file name>`, here `shared.button`.
+`src/components/shared/seo.json`
 
-Nested and repeatable components, `src/components/sections/feature-grid.json`:
+```json
+{
+  "collectionName": "components_shared_seos",
+  "info": { "displayName": "SEO" },
+  "attributes": {
+    "metaTitle": { "type": "string" },
+    "metaDescription": { "type": "text" }
+  }
+}
+```
+
+`src/components/shared/feature.json`
+
+```json
+{
+  "collectionName": "components_shared_features",
+  "info": { "displayName": "Feature" },
+  "attributes": {
+    "title": { "type": "string" },
+    "description": { "type": "text" }
+  }
+}
+```
+
+`src/components/sections/hero.json` (nested component and media)
+
+```json
+{
+  "collectionName": "components_sections_heroes",
+  "info": { "displayName": "Hero" },
+  "attributes": {
+    "title": { "type": "string" },
+    "text": { "type": "text" },
+    "image": { "type": "media", "multiple": false, "allowedTypes": ["images"] },
+    "cta": { "type": "component", "component": "shared.button", "repeatable": false }
+  }
+}
+```
+
+`src/components/sections/feature-grid.json` (nested and repeatable component)
 
 ```json
 {
@@ -75,6 +131,19 @@ Nested and repeatable components, `src/components/sections/feature-grid.json`:
   "attributes": {
     "title": { "type": "string" },
     "features": { "type": "component", "component": "shared.feature", "repeatable": true }
+  }
+}
+```
+
+`src/components/sections/testimonial.json`
+
+```json
+{
+  "collectionName": "components_sections_testimonials",
+  "info": { "displayName": "Testimonial" },
+  "attributes": {
+    "quote": { "type": "text" },
+    "author": { "type": "string" }
   }
 }
 ```
@@ -98,9 +167,20 @@ and on Author:
 ## Media
 
 ```json
-"image": { "type": "media", "multiple": false, "allowedTypes": ["images"] }
+"cover": { "type": "media", "multiple": false, "allowedTypes": ["images"] }
 ```
+
+## Long text: `blocks` or `richtext`
+
+```json
+"body": { "type": "blocks" }
+```
+
+- `blocks` (default choice): structured JSON, edited in a visual editor. Render it with `@strapi/blocks-react-renderer`.
+- `richtext`: a Markdown string. Use it when the user wants Markdown or already has Markdown content.
+
+To fill relations, media, blocks and single types, see "Seeding" in `v5-conventions.md`.
 
 ## After changing schemas
 
-Restart the server (`npm run develop` reloads automatically in development). Types are regenerated at startup.
+Restart the server (`npm run develop` reloads automatically in development). Types are regenerated at startup. Before running any other command that loads Strapi (`admin:create-user`, a custom script), run `npx --no strapi ts:generate-types`, or typed seed code does not compile.
