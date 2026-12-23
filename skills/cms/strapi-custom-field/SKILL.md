@@ -48,6 +48,14 @@ First, ask whether the user wants to start from an example template or from scra
    - `json` — Complex objects, coordinates, structured data
    - `integer` — Counts, ratings, numeric values
    - `boolean` — Toggles, flags
+   - `date` — A calendar date, stored as `YYYY-MM-DD`
+   - `time` — A time of day, stored as `HH:mm:ss.SSS`
+   - `datetime` — A date and time, stored as an ISO 8601 string in UTC
+
+   Strapi accepts more types for a custom field (for example `richtext`,
+   `float`, `email`), but this skill only offers the eight above, because each
+   has a tested starter in `references/boilerplate.md`. Relations, media,
+   components and dynamic zones can never be custom field types.
 6. **Icon** — `@strapi/icons` icon name (e.g., `PaintBrush`, `PinMap`, `Star`). Browse at https://design-system-git-main-strapijs.vercel.app/
 7. **Template** (optional) — Start from a pre-built template in `templates/custom-fields/`.
 
@@ -97,7 +105,7 @@ value fails, ask again; never continue with a value that fails.
 | Plugin name | `^strapi-plugin-[a-z0-9]+(-[a-z0-9]+)*$` | It is an npm package name — `..`, `/`, spaces, and uppercase are all illegal |
 | Plugin ID (derived) | `^[a-z0-9]+(-[a-z0-9]+)*$` | Becomes `strapi.name`, the `config/plugins` key, and part of the admin route |
 | Custom field name | `^[a-z0-9]+(-[a-z0-9]+)*$` | PascalCased into `<ComponentName>`, which becomes a **directory name** |
-| Field type | exactly one of `string`, `text`, `json`, `integer`, `boolean` | Written unquoted-adjacent into `type: "<field-type>"` in two files and into the component's `onChange` |
+| Field type | exactly one of `string`, `text`, `json`, `integer`, `boolean`, `date`, `time`, `datetime` | Written unquoted-adjacent into `type: "<field-type>"` in two files and into the component's `onChange` |
 | Icon name | `^[A-Za-z][A-Za-z0-9]*$`, **and** a real export of `@strapi/icons` | Becomes both an `import { X }` and a bare identifier `icon: X` |
 
 **Check the icon name against the installed package**, not just the pattern —
@@ -402,7 +410,7 @@ export default {
 
 Use `<ComponentName>` as PascalCase of the field name + "Field" (e.g., `color-picker` → `ColorPickerField`).
 
-Read `references/boilerplate.md` for starter component templates for each field type (`string`, `json`, `text`, `integer`, `boolean`). Pick the template matching the user's chosen field type. Replace `{{COMPONENT_NAME}}` and `{{FIELD_LABEL}}` placeholders with actual values.
+Read `references/boilerplate.md` for starter component templates for each field type (`string`, `json`, `text`, `integer`, `boolean`, `date`, `time`, `datetime`). Pick the template matching the user's chosen field type. Replace `{{COMPONENT_NAME}}` and `{{FIELD_LABEL}}` placeholders with actual values.
 
 The component must:
 - Accept Strapi's custom field props: `name`, `onChange`, `value`, `intlLabel`, `required`, `disabled`, `error`, `description`, `placeholder`, `attribute`

@@ -539,3 +539,72 @@ describe("PR #2 review follow-ups", () => {
     assert.match(step, /Deleting needs the same explicit yes as Step 2a/);
   });
 });
+
+describe("field types", () => {
+  // Strapi's own list of types a custom field may use: ALLOWED_TYPES in
+  // packages/core/core/src/registries/custom-fields.ts (checked at v5.0.0 and v5.68.0).
+  const STRAPI_ALLOWED_TYPES = [
+    "biginteger", "boolean", "date", "datetime", "decimal", "email", "enumeration",
+    "float", "integer", "json", "password", "richtext", "string", "text", "time", "uid",
+  ];
+
+  const gateRow = SKILL.match(/\| Field type \| exactly one of ([^|]+)\|/)?.[1] ?? "";
+  const gateTypes = [...gateRow.matchAll(/`([a-z]+)`/g)].map((m) => m[1]);
+  const boilerplateTypes = [...BOILERPLATE.matchAll(/^For `type: "([a-z]+)"`/gm)].map((m) => m[1]);
+  const section = (type) =>
+    BOILERPLATE.match(new RegExp(`^For \`type: "${type}"\`[\\s\\S]*?^\`\`\`\\n\\n`, "m"))?.[0] ?? "";
+
+  test("the Step 1b gate lists the date and time types", () => {
+    for (const type of ["date", "time", "datetime"]) {
+      assert.ok(gateTypes.includes(type), `Step 1b does not accept ${type}`);
+    }
+  });
+
+  test("every type the gate accepts is one Strapi accepts for a custom field", () => {
+    for (const type of gateTypes) {
+      assert.ok(STRAPI_ALLOWED_TYPES.includes(type), `Strapi rejects custom field type ${type}`);
+    }
+  });
+
+  test("every type the gate accepts has a starter in boilerplate.md, and no other", () => {
+    assert.deepEqual([...boilerplateTypes].sort(), [...gateTypes].sort());
+  });
+
+  test("every type the gate accepts is offered in Step 1 and listed in README.md", () => {
+    const step1 = SKILL.match(/### Step 1: [\s\S]*?### Step 1b/)?.[0] ?? "";
+    for (const type of gateTypes) {
+      assert.match(step1, new RegExp(`- \`${type}\` — `), `Step 1 does not offer ${type}`);
+      assert.match(README, new RegExp(`\\| \`${type}\` +\\|`), `README.md does not list ${type}`);
+    }
+  });
+
+  test("each starter writes its own type in onChange", () => {
+    for (const type of gateTypes) {
+      assert.match(section(type), new RegExp(`type: "${type}"`), `${type} starter writes another type`);
+    }
+  });
+
+  test("date and time starters write the formats Strapi's own inputs write", () => {
+    // Strapi's admin: Date writes YYYY-MM-DD, Time writes `${time}:00.000`,
+    // DateTime writes date.toISOString() (packages/core/admin/admin/src/components/FormInputs).
+    const date = section("date");
+    assert.match(date, /padStart\(2, "0"\)/, "date starter does not zero-pad YYYY-MM-DD");
+    assert.ok(!/toISOString/.test(date), "date starter converts through UTC and can shift the day");
+    assert.match(section("time"), /`\$\{time\}:00\.000`/, "time starter does not write HH:mm:ss.SSS");
+    assert.match(section("datetime"), /date\.toISOString\(\)/, "datetime starter does not write ISO 8601");
+  });
+
+  test("the date starter keeps the picked day in every time zone", async () => {
+    const date = section("date");
+    const parse = date.match(/const parseDate = [\s\S]*?\n};/)?.[0];
+    const format = date.match(/const formatDate = [\s\S]*?\.join\("-"\);/)?.[0];
+    assert.ok(parse && format, "could not find parseDate and formatDate");
+    const js = (parse + "\n" + format).replace(/\(value\?: string \| null\): Date \| undefined/, "(value)")
+      .replace(/\(date: Date\): string/, "(date)");
+    const { parseDate, formatDate } = new Function(`${js}; return { parseDate, formatDate };`)();
+    for (const value of ["2027-01-14", "2027-12-31", "2028-02-29"]) {
+      assert.equal(formatDate(parseDate(value)), value);
+    }
+    assert.equal(parseDate("not a date"), undefined);
+  });
+});
