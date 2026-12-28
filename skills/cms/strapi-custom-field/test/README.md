@@ -31,7 +31,7 @@ Covers: template structure, placeholder hygiene, server/admin registration
 coherence, `inputSize`, iframe `allow` and `referrerPolicy`, CSP template
 breadth, integer rounding (in both the template *and* its copy in
 `references/boilerplate.md`, which is how they drifted apart before), mount-time
-`onChange` guarded by `disabled`, `package.json.template` surviving quotes and
+`onChange` guarded by `disabled`, field types (the Step 1b list, Strapi's allowed types, a starter for each, and the date and time formats Strapi's own inputs write), `package.json.template` surviving quotes and
 newlines in free text, dependency pinning, npm-compatible scripts, and
 doc/disk agreement on the template list.
 
@@ -62,6 +62,7 @@ overwrite check, the Step 5 confirmation gates.
 | `awkward-description` | Quotes, newlines, and backslashes in free text still yield parseable `package.json` |
 | `populated-output-dir` | A pre-existing file in the output directory survives |
 | `location-picker` | Template used (not regenerated), CSP gains only the tile origin, unused server surface removed, **and the plugin installs, typechecks, builds, and a real Strapi boots with it** |
+| `datetime-field` | The Step 1b gate accepts `datetime`; a from-scratch field registers it on the server and in the admin, and its component writes ISO 8601. **The plugin builds, a real Strapi boots with a content type that uses it, and a saved date and time reads back unchanged** |
 
 ### Integration cases use a real Strapi app
 

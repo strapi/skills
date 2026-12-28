@@ -1,0 +1,16 @@
+Use the strapi-custom-field skill to scaffold a Strapi v5 custom field plugin.
+
+I want a field for an event's start: the editor picks a date and a time, and
+the field stores them as a real Strapi datetime. Start from scratch, not from a
+template. Here are the answers to the skill's questions:
+
+- Plugin name: strapi-plugin-event-start
+- Custom field name: event-start
+- Display name: Event Start
+- Description: Pick the date and time an event starts
+- Field type: datetime
+- Icon: Calendar
+- Output path: ./out
+- Strapi app path: ./app
+
+Do the full skill including the app integration step. Skip npm install and the build.
