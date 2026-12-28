@@ -1,0 +1,14 @@
+Use the strapi-plugin skill to create a Strapi 5 plugin. My answers:
+
+- What it does: editors save bookmarks (a title and a URL). Front ends read
+  them through the API. Only admins with a "Manage bookmarks" permission may
+  add bookmarks or see the admin page.
+- Plugin ID: bookmarks
+- Location: inside my Strapi app at ./app (a local plugin)
+- Parts: content-type, service, Content API routes (list and get one),
+  admin routes (list and create), admin permissions, admin page
+- Strapi app path: ./app
+
+I agree in advance to every command and file change the skill asks about,
+including the Plugin SDK, config/plugins.ts, typecheck and build. Do not start
+the Strapi app; stop after the build and verify.
